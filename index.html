@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旋律笔记 | 音乐博客</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #1a1a2e;
+            --dark-light: #2d3047;
+            --text: #f1f1f1;
+            --text-secondary: #b8b8b8;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            padding-bottom: 100px; /* 为播放器留出空间 */
+        }
+        
+        /* 侧边导航栏 */
+        .sidebar {
+            width: 250px;
+            background-color: var(--dark-light);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+            color: var(--primary);
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-links {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .nav-links li {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-links li:hover, .nav-links li.active {
+            background-color: rgba(108, 92, 231, 0.2);
+        }
+        
+        .nav-links li i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .playlist-title {
+            margin-top: 30px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .playlist {
+            list-style: none;
+        }
+        
+        .playlist li {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .playlist li i {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+        }
+        
+        .playlist li:hover, .playlist li.active {
+            color: var(--text);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 30px;
+            max-width: calc(100% - 250px);
+        }
+        
+        /* 顶部区域 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            background-color: var(--dark-light);
+            border-radius: 20px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            width: 300px;
+        }
+        
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            width: 100%;
+            margin-left: 10px;
+            outline: none;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid var(--primary);
+        }
+        
+        /* 欢迎横幅 */
+        .welcome-banner {
+            background: linear-gradient(to right, #2d3047, #3a3f6d);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome-text h2 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .welcome-text p {
+            color: var(--text-secondary);
+        }
+        
+        /* 音乐和博客内容 */
+        .content-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        /* 博客文章 */
+        .blog-section h3, .music-section h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .blog-section h3 i, .music-section h3 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .blog-post {
+            background-color: var(--dark-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .blog-post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .blog-post h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .blog-post .meta {
+            display: flex;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+        
+        .blog-post .meta span {
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .blog-post .meta i {
+            margin-right: 5px;
+        }
+        
+        .blog-post p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        /* 音乐部分 */
+        .music-card {
+            background-color: var(--dark-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .music-card:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+        }
+        
+        .album-art {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            margin-right: 15px;
+            background: linear-gradient(to bottom right, var(--primary), #fd79a8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .music-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .music-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .music-controls {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .music-controls button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .music-controls button:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .music-card.active {
+            border: 1px solid var(--primary);
+            background-color: rgba(108, 92, 231, 0.15);
+        }
+        
+        /* 播放器 */
+        .player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--dark-light);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .now-playing {
+            display: flex;
+            align-items: center;
+            width: 25%;
+        }
+        
+        .now-playing-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            margin-right: 15px;
+            background: linear-gradient(to bottom right, #6c5ce7, #fd79a8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .song-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .song-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 50%;
+        }
+        
+        .player-buttons {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 20px;
+        }
+        
+        .player-buttons button {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .player-buttons .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .player-buttons button:hover {
+            color: var(--primary);
+        }
+        
+        .player-buttons .play-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .progress-container {
+            flex: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .player-extras {
+            display: flex;
+            align-items: center;
+            width: 25%;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+        
+        .volume-slider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volume-slider input {
+            width: 100px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .content-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                padding: 20px 10px;
+            }
+            
+            .sidebar .logo h1, .sidebar .nav-links li span, .sidebar .playlist-title, .sidebar .playlist li span {
+                display: none;
+            }
+            
+            .sidebar .logo {
+                justify-content: center;
+            }
+            
+            .sidebar .logo i {
+                margin-right: 0;
+            }
+            
+            .sidebar .nav-links li, .sidebar .playlist li {
+                justify-content: center;
+            }
+            
+            .sidebar .nav-links li i, .sidebar .playlist li i {
+                margin-right: 0;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+                max-width: calc(100% - 80px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .player {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .now-playing, .player-controls, .player-extras {
+                width: 100%;
+            }
+            
+            .player-extras {
+                justify-content: center;
+            }
+            
+            .welcome-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .welcome-banner button {
+                align-self: flex-start;
+            }
+        }
+        
+        /* 工具类 */
+        .hidden {
+            display: none;
+        }
+        
+        /* 文章详情模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--dark-light);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            border-radius: 15px;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: var(--text);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .modal-article h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .modal-article .meta {
+            display: flex;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .modal-article .meta span {
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .modal-article .meta i {
+            margin-right: 5px;
+        }
+        
+        .modal-article p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        
+        /* 歌单详情 */
+        .playlist-modal {
+            display: none;
+        }
+        
+        .playlist-songs {
+            margin-top: 20px;
+        }
+        
+        .playlist-song {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .playlist-song:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .active-control {
+            color: var(--primary) !important;
+        }
+        
+        .liked {
+            color: #ff4757 !important;
+        }
+        
+        /* 音乐筛选标签 */
+        .music-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tag {
+            padding: 6px 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-tag:hover, .filter-tag.active {
+            background-color: var(--primary);
+        }
+        
+        /* 查看更多按钮 */
+        .show-more {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .show-more button {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .show-more button:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-music"></i>
+            <h1>旋律笔记</h1>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </li>
+            <li data-page="discover">
+                <i class="fas fa-compass"></i>
+                <span>发现</span>
+            </li>
+            <li data-page="favorites">
+                <i class="fas fa-heart"></i>
+                <span>我的收藏</span>
+            </li>
+            <li data-page="history">
+                <i class="fas fa-history"></i>
+                <span>播放历史</span>
+            </li>
+            <li data-page="community">
+                <i class="fas fa-user-friends"></i>
+                <span>音乐社区</span>
+            </li>
+        </ul>
+        
+        <h3 class="playlist-title">我的歌单</h3>
+        <ul class="playlist">
+            <li data-playlist="relax">
+                <i class="fas fa-spa"></i>
+                <span>放松时刻</span>
+            </li>
+            <li data-playlist="work">
+                <i class="fas fa-briefcase"></i>
+                <span>工作专注</span>
+            </li>
+            <li data-playlist="workout">
+                <i class="fas fa-running"></i>
+                <span>运动能量</span>
+            </li>
+            <li data-playlist="classic">
+                <i class="fas fa-history"></i>
+                <span>经典怀旧</span>
+            </li>
+            <li data-playlist="indie">
+                <i class="fas fa-guitar"></i>
+                <span>独立音乐</span>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- 主要内容区 -->
+    <main class="main-content">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="搜索音乐、文章或艺术家...">
+            </div>
+            
+            <div class="user-profile">
+                <img src="https://randomuser.me/api/portraits/women/32.jpg" alt="用户头像">
+                <div>
+                    <h4>音乐爱好者</h4>
+                    <p>高级会员</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 欢迎横幅 -->
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h2>欢迎回来，音乐爱好者！</h2>
+                <p>今日推荐：<span id="daily-recommendation">流行金曲《夏日序曲》正在热播</span></p>
+            </div>
+            <button id="play-recommendation" class="play-btn-banner">
+                <i class="fas fa-play"></i> 播放推荐
+            </button>
+        </div>
+        
+        <!-- 内容区域 -->
+        <div class="content-container">
+            <!-- 博客文章 -->
+            <section class="blog-section" id="blog-section">
+                <h3><i class="fas fa-blog"></i> 最新音乐文章</h3>
+                
+                <div class="blog-post" data-article="1">
+                    <h4>独立音乐的崛起：2024年趋势分析</h4>
+                    <div class="meta">
+                        <span><i class="far fa-calendar"></i> 2024年3月15日</span>
+                        <span><i class="far fa-user"></i> 作者：音乐观察家</span>
+                        <span><i class="far fa-clock"></i> 阅读时间：5分钟</span>
+                    </div>
+                    <p>随着流媒体平台的普及，独立音乐人获得了前所未有的曝光机会。本文将探讨2024年独立音乐的发展趋势，以及如何在这个时代找到属于自己的声音...</p>
+                </div>
+                
+                <div class="blog-post" data-article="2">
+                    <h4>音乐如何影响我们的情绪和生产力</h4>
+                    <div class="meta">
+                        <span><i class="far fa-calendar"></i> 2024年3月10日</span>
+                        <span><i class="far fa-user"></i> 作者：心理声学博士</span>
+                        <span><i class="far fa-clock"></i> 阅读时间：8分钟</span>
+                    </div>
+                    <p>科学研究表明，音乐不仅能调节情绪，还能显著影响我们的工作效率。本文将介绍不同类型的音乐对大脑的影响，以及如何选择适合工作、学习和休息的音乐...</p>
+                </div>
+                
+                <div class="blog-post" data-article="3">
+                    <h4>回顾90年代：经典专辑如何影响当代音乐</h4>
+                    <div class="meta">
+                        <span><i class="far fa-calendar"></i> 2024年3月5日</span>
+                        <span><i class="far fa-user"></i> 作者：音乐史学者</span>
+                        <span><i class="far fa-clock"></i> 阅读时间：7分钟</span>
+                    </div>
+                    <p>从涅槃乐队到周杰伦，90年代的音乐至今仍在影响着新一代音乐人。本文将深入探讨90年代经典专辑的制作理念和音乐风格如何塑造了今天的音乐景观...</p>
+                </div>
+            </section>
+            
+            <!-- 音乐推荐 -->
+            <section class="music-section" id="music-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3><i class="fas fa-headphones-alt"></i> 今日推荐</h3>
+                    <div class="music-filter" id="music-filter">
+                        <div class="filter-tag active" data-filter="all">全部</div>
+                        <div class="filter-tag" data-filter="pop">流行</div>
+                        <div class="filter-tag" data-filter="rock">摇滚</div>
+                        <div class="filter-tag" data-filter="electronic">电子</div>
+                        <div class="filter-tag" data-filter="jazz">爵士</div>
+                    </div>
+                </div>
+                
+                <div id="music-list">
+                    <!-- 音乐卡片会通过JS动态生成 -->
+                </div>
+                
+                <div class="show-more">
+                    <button id="show-more-btn">加载更多音乐</button>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- 音乐播放器 -->
+    <div class="player">
+        <div class="now-playing">
+            <div class="now-playing-img" id="now-playing-img">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="song-info">
+                <h4 id="current-song">未选择歌曲</h4>
+                <p id="current-artist">请选择一首歌曲</p>
+            </div>
+        </div>
+        
+        <div class="player-controls">
+            <div class="player-buttons">
+                <button id="shuffle-btn">
+                    <i class="fas fa-random"></i>
+                </button>
+                <button id="prev-btn">
+                    <i class="fas fa-step-backward"></i>
+                </button>
+                <button id="play-pause-btn" class="play-btn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button id="next-btn">
+                    <i class="fas fa-step-forward"></i>
+                </button>
+                <button id="repeat-btn">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+            
+            <div class="progress-bar">
+                <span id="current-time">0:00</span>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <span id="total-time">0:00</span>
+            </div>
+        </div>
+        
+        <div class="player-extras">
+            <div class="volume-slider">
+                <i class="fas fa-volume-up" id="volume-icon"></i>
+                <input type="range" min="0" max="100" value="80" id="volume-slider">
+            </div>
+            <button id="playlist-btn">
+                <i class="fas fa-list"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 文章详情模态框 -->
+    <div class="modal" id="article-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-article-modal">&times;</button>
+            <article class="modal-article" id="article-content">
+                <!-- 文章内容会通过JS动态填充 -->
+            </article>
+        </div>
+    </div>
+    
+    <!-- 歌单详情模态框 -->
+    <div class="modal playlist-modal" id="playlist-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-playlist-modal">&times;</button>
+            <h2 id="playlist-title">歌单详情</h2>
+            <div class="playlist-songs" id="playlist-songs">
+                <!-- 歌单歌曲会通过JS动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 当前播放状态
+        let isPlaying = false;
+        let currentSongIndex = 0;
+        let currentTime = 0;
+        let totalTime = 225; // 3分45秒，以秒为单位
+        let progressInterval = null;
+        let isShuffle = false;
+        let isRepeat = false;
+        let likedSongs = new Set(); // 收藏的歌曲
+        let playbackHistory = []; // 播放历史
+        let currentFilter = 'all'; // 当前筛选条件
+        let displayedSongsCount = 8; // 初始显示的音乐数量
+        
+        // 歌曲数据 - 扩展为20首不同风格的音乐
+        const songs = [
+            { 
+                id: 0,
+                title: "城市回声", 
+                artist: "森林乐队", 
+                genre: "独立摇滚", 
+                style: "rock",
+                duration: "3:45",
+                color: "linear-gradient(to bottom right, #6c5ce7, #fd79a8)",
+                releaseYear: 2023
+            },
+            { 
+                id: 1,
+                title: "夜行列车", 
+                artist: "午夜诗人", 
+                genre: "民谣", 
+                style: "folk",
+                duration: "4:20",
+                color: "linear-gradient(to bottom right, #00b894, #0984e3)",
+                releaseYear: 2022
+            },
+            { 
+                id: 2,
+                title: "星海", 
+                artist: "宇宙回声", 
+                genre: "电子音乐", 
+                style: "electronic",
+                duration: "5:10",
+                color: "linear-gradient(to bottom right, #fd79a8, #e84393)",
+                releaseYear: 2024
+            },
+            { 
+                id: 3,
+                title: "晨光", 
+                artist: "晨曦乐队", 
+                genre: "轻音乐", 
+                style: "ambient",
+                duration: "3:30",
+                color: "linear-gradient(to bottom right, #fdcb6e, #e17055)",
+                releaseYear: 2023
+            },
+            { 
+                id: 4,
+                title: "夏日序曲", 
+                artist: "海浪乐队", 
+                genre: "流行摇滚", 
+                style: "pop",
+                duration: "3:15",
+                color: "linear-gradient(to bottom right, #74b9ff, #0984e3)",
+                releaseYear: 2024
+            },
+            { 
+                id: 5,
+                title: "午夜狂想", 
+                artist: "电音双子", 
+                genre: "电子舞曲", 
+                style: "electronic",
+                duration: "4:45",
+                color: "linear-gradient(to bottom right, #a29bfe, #6c5ce7)",
+                releaseYear: 2023
+            },
+            { 
+                id: 6,
+                title: "雨后初晴", 
+                artist: "钢琴诗人", 
+                genre: "新世纪音乐", 
+                style: "ambient",
+                duration: "4:10",
+                color: "linear-gradient(to bottom right, #00cec9, #00b894)",
+                releaseYear: 2022
+            },
+            { 
+                id: 7,
+                title: "摇滚不死", 
+                artist: "回声乐队", 
+                genre: "硬摇滚", 
+                style: "rock",
+                duration: "3:55",
+                color: "linear-gradient(to bottom right, #d63031, #e17055)",
+                releaseYear: 2024
+            },
+            { 
+                id: 8,
+                title: "爵士之夜", 
+                artist: "蓝调大师", 
+                genre: "爵士乐", 
+                style: "jazz",
+                duration: "5:25",
+                color: "linear-gradient(to bottom right, #fdcb6e, #e17055)",
+                releaseYear: 2022
+            },
+            { 
+                id: 9,
+                title: "云端漫步", 
+                artist: "氛围制造者", 
+                genre: "氛围音乐", 
+                style: "ambient",
+                duration: "6:15",
+                color: "linear-gradient(to bottom right, #dfe6e9, #b2bec3)",
+                releaseYear: 2023
+            },
+            { 
+                id: 10,
+                title: "心跳节拍", 
+                artist: "流行新星", 
+                genre: "流行音乐", 
+                style: "pop",
+                duration: "3:20",
+                color: "linear-gradient(to bottom right, #fd79a8, #e84393)",
+                releaseYear: 2024
+            },
+            { 
+                id: 11,
+                title: "古典回响", 
+                artist: "交响乐团", 
+                genre: "古典音乐", 
+                style: "classical",
+                duration: "7:30",
+                color: "linear-gradient(to bottom right, #636e72, #2d3436)",
+                releaseYear: 2020
+            },
+            { 
+                id: 12,
+                title: "都市节奏", 
+                artist: "城市之声", 
+                genre: "城市流行", 
+                style: "pop",
+                duration: "3:40",
+                color: "linear-gradient(to bottom right, #00cec9, #0984e3)",
+                releaseYear: 2024
+            },
+            { 
+                id: 13,
+                title: "迷幻之旅", 
+                artist: "梦游者乐队", 
+                genre: "迷幻摇滚", 
+                style: "rock",
+                duration: "5:50",
+                color: "linear-gradient(to bottom right, #a29bfe, #fd79a8)",
+                releaseYear: 2023
+            },
+            { 
+                id: 14,
+                title: "蓝调心情", 
+                artist: "布鲁斯之王", 
+                genre: "蓝调", 
+                style: "blues",
+                duration: "4:15",
+                color: "linear-gradient(to bottom right, #0984e3, #6c5ce7)",
+                releaseYear: 2022
+            },
+            { 
+                id: 15,
+                title: "未来之声", 
+                artist: "电子先锋", 
+                genre: "未来贝斯", 
+                style: "electronic",
+                duration: "4:05",
+                color: "linear-gradient(to bottom right, #00cec9, #00b894)",
+                releaseYear: 2024
+            },
+            { 
+                id: 16,
+                title: "民谣时光", 
+                artist: "木吉他诗人", 
+                genre: "乡村民谣", 
+                style: "folk",
+                duration: "3:50",
+                color: "linear-gradient(to bottom right, #fdcb6e, #e17055)",
+                releaseYear: 2023
+            },
+            { 
+                id: 17,
+                title: "重金属魂", 
+                artist: "钢铁意志", 
+                genre: "重金属", 
+                style: "rock",
+                duration: "4:30",
+                color: "linear-gradient(to bottom right, #2d3436, #636e72)",
+                releaseYear: 2023
+            },
+            { 
+                id: 18,
+                title: "灵魂律动", 
+                artist: "灵魂歌者", 
+                genre: "灵魂乐", 
+                style: "soul",
+                duration: "4:20",
+                color: "linear-gradient(to bottom right, #e17055, #d63031)",
+                releaseYear: 2024
+            },
+            { 
+                id: 19,
+                title: "嘻哈街头", 
+                artist: "说唱新势力", 
+                genre: "嘻哈音乐", 
+                style: "hiphop",
+                duration: "3:25",
+                color: "linear-gradient(to bottom right, #fd79a8, #6c5ce7)",
+                releaseYear: 2024
+            }
+        ];
+        
+        // 歌单数据
+        const playlists = {
+            relax: {
+                name: "放松时刻",
+                songs: [2, 3, 6, 9, 11],
+                description: "舒缓的音乐，帮助您放松身心"
+            },
+            work: {
+                name: "工作专注",
+                songs: [3, 6, 9, 11, 0],
+                description: "专注工作，提高效率的背景音乐"
+            },
+            workout: {
+                name: "运动能量",
+                songs: [5, 7, 15, 17, 19],
+                description: "动感音乐，为运动增添能量"
+            },
+            classic: {
+                name: "经典怀旧",
+                songs: [1, 8, 11, 14, 16],
+                description: "经典老歌，唤起美好回忆"
+            },
+            indie: {
+                name: "独立音乐",
+                songs: [0, 1, 2, 3, 4, 13],
+                description: "独立音乐人的优秀作品"
+            }
+        };
+        
+        // 文章数据
+        const articles = {
+            1: {
+                title: "独立音乐的崛起：2024年趋势分析",
+                date: "2024年3月15日",
+                author: "音乐观察家",
+                readTime: "5分钟",
+                content: `
+                    <p>随着流媒体平台的普及，独立音乐人获得了前所未有的曝光机会。在2024年，我们见证了独立音乐产业的蓬勃发展，这主要得益于数字技术的发展和新消费习惯的形成。</p>
+                    <p>在过去，音乐产业被大型唱片公司主导，独立音乐人很难获得足够的资源和曝光。然而，随着Spotify、Apple Music、网易云音乐等平台的崛起，音乐制作和发行的门槛大大降低。现在，任何有才华的音乐人都可以在家创作并发布作品，直接触达全球听众。</p>
+                    <p>2024年的独立音乐趋势表现出以下几个特点：</p>
+                    <ul>
+                        <li><strong>风格融合</strong>: 传统音乐流派之间的界限越来越模糊，融合了电子、民谣、嘻哈等多种元素的新风格不断涌现。</li>
+                        <li><strong>地域特色</strong>: 世界各地的本土音乐元素与国际流行趋势结合，创造出独特的音乐风格。</li>
+                        <li><strong>直接粉丝经济</strong>: 通过Patreon、Ko-fi等平台，音乐人可以直接从忠实粉丝获得支持，减少对传统唱片公司的依赖。</li>
+                        <li><strong>虚拟演出</strong>: 虽然线下演出已全面恢复，但疫情期间兴起的虚拟音乐会形式仍然受到欢迎，成为独立音乐人扩大影响力的新途径。</li>
+                    </ul>
+                    <p>对于希望在2024年脱颖而出的独立音乐人，建议专注于建立真实的粉丝社群，创造独特的音乐风格，并充分利用社交媒体和短视频平台进行推广。</p>
+                `
+            },
+            2: {
+                title: "音乐如何影响我们的情绪和生产力",
+                date: "2024年3月10日",
+                author: "心理声学博士",
+                readTime: "8分钟",
+                content: `
+                    <p>音乐是人类文化中普遍存在的元素，它不仅是一种艺术形式，也对我们的心理和生理状态产生深远影响。科学研究表明，音乐能显著调节情绪、缓解压力，甚至影响我们的工作效率。</p>
+                    <h3>音乐与情绪调节</h3>
+                    <p>当我们听音乐时，大脑会释放多巴胺，这是一种与愉悦感相关的神经递质。特定类型的音乐可以：</p>
+                    <ul>
+                        <li><strong>提升情绪</strong>: 快节奏、大调的音乐（如流行、舞曲）通常能让人感到快乐和精力充沛。</li>
+                        <li><strong>缓解焦虑</strong>: 慢节奏、简单的音乐（如古典、环境音乐）有助于降低心率和血压，减轻压力。</li>
+                        <li><strong>激发共鸣</strong>: 带有情感共鸣的歌词和旋律可以帮助人们处理复杂情绪，感到被理解。</li>
+                    </ul>
+                    <h3>音乐与工作效率</h3>
+                    <p>关于音乐是否有助于工作，研究结果因任务类型而异：</p>
+                    <ul>
+                        <li><strong>重复性任务</strong>: 对于需要持续注意力的重复性工作，音乐可以提高专注度和耐力。</li>
+                        <li><strong>创意工作</strong>: 对于写作、设计等创意工作，器乐音乐（如古典、爵士、环境音乐）通常比有歌词的音乐更有帮助。</li>
+                        <li><strong>学习记忆</strong>: 对于需要高度集中注意力的学习任务，安静环境或特定频率的背景音乐（如α波音乐）可能更有效。</li>
+                        <li><strong>复杂分析</strong>: 对于需要复杂分析的任务，音乐可能成为干扰，特别是当音乐有歌词或节奏变化大时。</li>
+                    </ul>
+                    <p>建议根据任务类型选择音乐：工作专注时选择无歌词的器乐音乐，运动时选择节奏明快的音乐，放松时选择舒缓的旋律。</p>
+                `
+            },
+            3: {
+                title: "回顾90年代：经典专辑如何影响当代音乐",
+                date: "2024年3月5日",
+                author: "音乐史学者",
+                readTime: "7分钟",
+                content: `
+                    <p>20世纪90年代是音乐史上的一个重要时期，多种音乐风格和亚文化蓬勃发展。从西雅图的垃圾摇滚到英国的英伦摇滚，从嘻哈音乐的崛起到电子音乐的普及，90年代的音乐至今仍深刻影响着当代音乐创作。</p>
+                    <h3>90年代的音乐革命</h3>
+                    <p>90年代见证了多个音乐革命：</p>
+                    <ul>
+                        <li><strong>垃圾摇滚的爆发</strong>: 涅槃乐队的《Nevermind》(1991)不仅将西雅图之声带向世界，也改变了主流摇滚的面貌。其粗糙、真实的音乐风格与之前过度制作的80年代摇滚形成鲜明对比。</li>
+                        <li><strong>另类摇滚的主流化</strong>: R.E.M.、收音机头等乐队将另类摇滚带入主流视野，证明了非主流音乐也有广泛的商业潜力。</li>
+                        <li><strong>嘻哈的黄金时代</strong>: 90年代是嘻哈音乐的黄金时期，从东海岸的纳斯、武当帮到西海岸的图帕克、史努比狗狗，这个时期的嘻哈音乐在歌词深度和音乐制作上都达到了新高度。</li>
+                        <li><strong>电子音乐的兴起</strong>: 从浩室音乐到恍惚舞曲，电子舞曲在全球范围内流行，为后来的EDM热潮奠定了基础。</li>
+                        <li><strong>亚洲流行音乐的崛起</strong>: 在亚洲，90年代见证了华语流行音乐的黄金时期，周杰伦、王菲等歌手开始崭露头角，融合中西元素创造出独特的音乐风格。</li>
+                    </ul>
+                    <h3>对当代音乐的影响</h3>
+                    <p>90年代音乐对今天的影响是多方面的：</p>
+                    <ul>
+                        <li><strong>DIY精神</strong>: 独立音乐人从90年代的地下音乐场景中汲取灵感，重视真实性而非商业成功。</li>
+                        <li><strong>风格融合</strong>: 当代艺术家经常混合90年代的不同风格，如将垃圾摇滚的吉他 riff 与电子节拍结合。</li>
+                        <li><strong>怀旧浪潮</strong>: 近年来，许多新兴乐队有意识地向90年代音乐致敬，从服装风格到音乐制作都体现了对那个时代的怀念。</li>
+                        <li><strong>独立精神</strong>: 90年代独立厂牌的成功故事激励了今天无数小厂牌和自主发行音乐人。</li>
+                    </ul>
+                    <p>总而言之，90年代音乐不仅是怀旧的对象，更是当代音乐创作的重要灵感来源。那个时代的音乐实验精神和文化态度，继续在今天激励着新一代音乐人。</p>
+                `
+            }
+        };
+        
+        // DOM元素
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const repeatBtn = document.getElementById('repeat-btn');
+        const currentSongElement = document.getElementById('current-song');
+        const currentArtistElement = document.getElementById('current-artist');
+        const currentTimeElement = document.getElementById('current-time');
+        const totalTimeElement = document.getElementById('total-time');
+        const progressFill = document.getElementById('progress-fill');
+        const progressContainer = document.getElementById('progress-container');
+        const volumeSlider = document.getElementById('volume-slider');
+        const volumeIcon = document.getElementById('volume-icon');
+        const nowPlayingImg = document.getElementById('now-playing-img');
+        const playRecommendationBtn = document.getElementById('play-recommendation');
+        const musicList = document.getElementById('music-list');
+        const filterTags = document.querySelectorAll('.filter-tag');
+        const showMoreBtn = document.getElementById('show-more-btn');
+        const dailyRecommendation = document.getElementById('daily-recommendation');
+        const navItems = document.querySelectorAll('.nav-links li');
+        const playlistItems = document.querySelectorAll('.playlist li');
+        const searchInput = document.getElementById('search-input');
+        const articleModal = document.getElementById('article-modal');
+        const closeArticleModal = document.getElementById('close-article-modal');
+        const articleContent = document.getElementById('article-content');
+        const blogPosts = document.querySelectorAll('.blog-post');
+        const playlistModal = document.getElementById('playlist-modal');
+        const closePlaylistModal = document.getElementById('close-playlist-modal');
+        const playlistTitle = document.getElementById('playlist-title');
+        const playlistSongs = document.getElementById('playlist-songs');
+        const playlistBtn = document.getElementById('playlist-btn');
+        
+        // 初始化播放器
+        function initPlayer() {
+            updatePlayerInfo();
+            updateProgressBar();
+            
+            // 设置每日推荐
+            setDailyRecommendation();
+            
+            // 生成音乐列表
+            renderMusicList();
+            
+            // 播放/暂停按钮事件
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            
+            // 上一首/下一首按钮事件
+            prevBtn.addEventListener('click', playPrevSong);
+            nextBtn.addEventListener('click', playNextSong);
+            
+            // 随机播放和单曲循环按钮事件
+            shuffleBtn.addEventListener('click', toggleShuffle);
+            repeatBtn.addEventListener('click', toggleRepeat);
+            
+            // 音量控制
+            volumeSlider.addEventListener('input', updateVolume);
+            
+            // 推荐播放按钮
+            playRecommendationBtn.addEventListener('click', playRecommendedSong);
+            
+            // 音乐筛选
+            filterTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    setFilter(filter);
+                });
+            });
+            
+            // 加载更多按钮
+            showMoreBtn.addEventListener('click', loadMoreSongs);
+            
+            // 进度条点击事件
+            progressContainer.addEventListener('click', function(e) {
+                const progressBar = this;
+                const clickPosition = e.clientX - progressBar.getBoundingClientRect().left;
+                const progressBarWidth = progressBar.clientWidth;
+                const percentage = clickPosition / progressBarWidth;
+                
+                // 更新当前时间和进度
+                currentTime = totalTime * percentage;
+                updateProgressBar();
+                
+                console.log(`跳转到 ${Math.floor(currentTime)} 秒`);
+            });
+            
+            // 导航栏交互
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    switchPage(page);
+                    
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // 歌单交互
+            playlistItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const playlistId = this.getAttribute('data-playlist');
+                    showPlaylist(playlistId);
+                    
+                    playlistItems.forEach(playlist => playlist.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // 搜索功能
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                if (searchTerm.length > 0) {
+                    performSearch(searchTerm);
+                } else {
+                    // 如果搜索框为空，恢复显示原始列表
+                    renderMusicList();
+                }
+            });
+            
+            // 博客文章点击
+            blogPosts.forEach(post => {
+                post.addEventListener('click', function() {
+                    const articleId = this.getAttribute('data-article');
+                    showArticle(articleId);
+                });
+            });
+            
+            // 关闭文章模态框
+            closeArticleModal.addEventListener('click', function() {
+                articleModal.style.display = 'none';
+            });
+            
+            // 关闭歌单模态框
+            closePlaylistModal.addEventListener('click', function() {
+                playlistModal.style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target === articleModal) {
+                    articleModal.style.display = 'none';
+                }
+                if (e.target === playlistModal) {
+                    playlistModal.style.display = 'none';
+                }
+            });
+            
+            // 播放列表按钮
+            playlistBtn.addEventListener('click', function() {
+                showCurrentPlaylist();
+            });
+        }
+        
+        // 设置每日推荐
+        function setDailyRecommendation() {
+            const today = new Date();
+            const dayOfMonth = today.getDate();
+            const recommendedSong = songs[dayOfMonth % songs.length];
+            dailyRecommendation.textContent = `${recommendedSong.genre}《${recommendedSong.title}》正在热播`;
+        }
+        
+        // 生成音乐列表
+        function renderMusicList() {
+            // 清空当前列表
+            musicList.innerHTML = '';
+            
+            // 获取筛选后的歌曲
+            let filteredSongs = songs;
+            if (currentFilter !== 'all') {
+                filteredSongs = songs.filter(song => song.style === currentFilter);
+            }
+            
+            // 限制显示数量
+            const songsToShow = filteredSongs.slice(0, displayedSongsCount);
+            
+            // 生成音乐卡片
+            songsToShow.forEach((song, index) => {
+                const isLiked = likedSongs.has(song.id);
+                const isActive = index === currentSongIndex;
+                
+                const musicCard = document.createElement('div');
+                musicCard.className = `music-card ${isActive ? 'active' : ''}`;
+                musicCard.setAttribute('data-song', song.id);
+                
+                musicCard.innerHTML = `
+                    <div class="album-art" style="background: ${song.color};">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="music-info">
+                        <h4>${song.title} ${song.releaseYear === 2024 ? '<span style="color: #ff4757; font-size: 10px;">NEW</span>' : ''}</h4>
+                        <p>${song.artist} · ${song.genre} · ${song.duration}</p>
+                    </div>
+                    <div class="music-controls">
+                        <button class="play-song-btn" data-song="${song.id}">
+                            <i class="fas ${isActive && isPlaying ? 'fa-pause' : 'fa-play'}"></i>
+                        </button>
+                        <button class="like-btn" data-song="${song.id}">
+                            <i class="${isLiked ? 'fas' : 'far'} fa-heart ${isLiked ? 'liked' : ''}"></i>
+                        </button>
+                    </div>
+                `;
+                
+                musicList.appendChild(musicCard);
+            });
+            
+            // 为新增的音乐卡片添加事件监听
+            attachMusicCardEvents();
+            
+            // 更新"加载更多"按钮状态
+            updateShowMoreButton(filteredSongs.length);
+        }
+        
+        // 为音乐卡片附加事件
+        function attachMusicCardEvents() {
+            // 播放按钮事件
+            const playSongBtns = document.querySelectorAll('.play-song-btn');
+            playSongBtns.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation(); // 防止事件冒泡
+                    const songId = parseInt(this.getAttribute('data-song'));
+                    playSongById(songId);
+                });
+            });
+            
+            // 喜欢按钮事件
+            const likeBtns = document.querySelectorAll('.like-btn');
+            likeBtns.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation(); // 防止事件冒泡
+                    const songId = parseInt(this.getAttribute('data-song'));
+                    toggleLikeSong(songId, this);
+                });
+            });
+            
+            // 音乐卡片点击事件
+            const musicCards = document.querySelectorAll('.music-card');
+            musicCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是播放或喜欢按钮，不触发卡片点击
+                    if (!e.target.closest('.music-controls button')) {
+                        const songId = parseInt(this.getAttribute('data-song'));
+                        playSongById(songId);
+                    }
+                });
+            });
+        }
+        
+        // 通过ID播放歌曲
+        function playSongById(songId) {
+            const songIndex = songs.findIndex(song => song.id === songId);
+            if (songIndex !== -1) {
+                playSongByIndex(songIndex);
+            }
+        }
+        
+        // 通过索引播放歌曲
+        function playSongByIndex(songIndex) {
+            if (songIndex >= 0 && songIndex < songs.length) {
+                currentSongIndex = songIndex;
+                playCurrentSong();
+            }
+        }
+        
+        // 播放/暂停切换
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            const playIcon = playPauseBtn.querySelector('i');
+            
+            if (isPlaying) {
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                startProgressTimer();
+                
+                // 添加到播放历史
+                if (songs[currentSongIndex]) {
+                    addToHistory(songs[currentSongIndex]);
+                }
+            } else {
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+                clearInterval(progressInterval);
+            }
+            
+            // 更新当前歌曲卡片的高亮状态
+            updateActiveSongCard();
+        }
+        
+        // 开始进度计时器
+        function startProgressTimer() {
+            clearInterval(progressInterval);
+            
+            progressInterval = setInterval(() => {
+                if (currentTime < totalTime) {
+                    currentTime++;
+                    updateProgressBar();
+                } else {
+                    // 歌曲结束
+                    if (isRepeat) {
+                        // 单曲循环
+                        currentTime = 0;
+                        updateProgressBar();
+                    } else {
+                        // 播放下一首
+                        playNextSong();
+                    }
+                }
+            }, 1000);
+        }
+        
+        // 更新进度条
+        function updateProgressBar() {
+            const progressPercentage = (currentTime / totalTime) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+            
+            // 更新时间显示
+            currentTimeElement.textContent = formatTime(currentTime);
+        }
+        
+        // 格式化时间 (秒 转为 分:秒)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // 解析时间字符串为秒
+        function parseTime(timeString) {
+            const parts = timeString.split(':');
+            if (parts.length === 2) {
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            }
+            return 0;
+        }
+        
+        // 播放上一首歌曲
+        function playPrevSong() {
+            if (isShuffle) {
+                // 随机播放
+                let newIndex;
+                do {
+                    newIndex = Math.floor(Math.random() * songs.length);
+                } while (newIndex === currentSongIndex && songs.length > 1);
+                currentSongIndex = newIndex;
+            } else {
+                // 顺序播放
+                currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+            }
+            playCurrentSong();
+        }
+        
+        // 播放下一首歌曲
+        function playNextSong() {
+            if (isShuffle) {
+                // 随机播放
+                let newIndex;
+                do {
+                    newIndex = Math.floor(Math.random() * songs.length);
+                } while (newIndex === currentSongIndex && songs.length > 1);
+                currentSongIndex = newIndex;
+            } else {
+                // 顺序播放
+                currentSongIndex = (currentSongIndex + 1) % songs.length;
+            }
+            playCurrentSong();
+        }
+        
+        // 播放当前歌曲
+        function playCurrentSong() {
+            updatePlayerInfo();
+            
+            // 重置时间
+            currentTime = 0;
+            
+            // 如果之前是播放状态，继续播放
+            if (isPlaying) {
+                const playIcon = playPauseBtn.querySelector('i');
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                startProgressTimer();
+            } else {
+                // 如果是暂停状态，切换为播放
+                isPlaying = true;
+                const playIcon = playPauseBtn.querySelector('i');
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                startProgressTimer();
+            }
+            
+            // 更新当前歌曲卡片的高亮状态
+            updateActiveSongCard();
+            
+            // 添加到播放历史
+            if (songs[currentSongIndex]) {
+                addToHistory(songs[currentSongIndex]);
+            }
+        }
+        
+        // 播放推荐歌曲
+        function playRecommendedSong() {
+            // 播放每日推荐歌曲
+            const today = new Date();
+            const dayOfMonth = today.getDate();
+            const recommendedIndex = dayOfMonth % songs.length;
+            playSongByIndex(recommendedIndex);
+        }
+        
+        // 更新播放器信息
+        function updatePlayerInfo() {
+            const currentSong = songs[currentSongIndex];
+            if (!currentSong) return;
+            
+            currentSongElement.textContent = currentSong.title;
+            currentArtistElement.textContent = `${currentSong.artist} · ${currentSong.genre}`;
+            totalTimeElement.textContent = currentSong.duration;
+            
+            // 解析时间字符串为秒
+            totalTime = parseTime(currentSong.duration);
+            currentTime = 0;
+            
+            // 更新专辑封面背景
+            nowPlayingImg.style.background = currentSong.color;
+            
+            updateProgressBar();
+        }
+        
+        // 更新当前歌曲卡片的高亮状态
+        function updateActiveSongCard() {
+            const musicCards = document.querySelectorAll('.music-card');
+            musicCards.forEach(card => {
+                const songId = parseInt(card.getAttribute('data-song'));
+                const songIndex = songs.findIndex(song => song.id === songId);
+                
+                if (songIndex === currentSongIndex) {
+                    card.classList.add('active');
+                    
+                    // 更新播放按钮图标
+                    const playBtn = card.querySelector('.play-song-btn i');
+                    if (isPlaying) {
+                        playBtn.classList.remove('fa-play');
+                        playBtn.classList.add('fa-pause');
+                    } else {
+                        playBtn.classList.remove('fa-pause');
+                        playBtn.classList.add('fa-play');
+                    }
+                } else {
+                    card.classList.remove('active');
+                    
+                    // 重置播放按钮图标
+                    const playBtn = card.querySelector('.play-song-btn i');
+                    playBtn.classList.remove('fa-pause');
+                    playBtn.classList.add('fa-play');
+                }
+            });
+        }
+        
+        // 更新音量
+        function updateVolume() {
+            const volume = volumeSlider.value;
+            
+            // 更新音量图标
+            if (volume == 0) {
+                volumeIcon.className = 'fas fa-volume-mute';
+            } else if (volume < 50) {
+                volumeIcon.className = 'fas fa-volume-down';
+            } else {
+                volumeIcon.className = 'fas fa-volume-up';
+            }
+            
+            console.log(`音量设置为: ${volume}%`);
+        }
+        
+        // 切换随机播放
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            shuffleBtn.classList.toggle('active-control', isShuffle);
+            
+            if (isShuffle) {
+                shuffleBtn.title = "随机播放已开启";
+            } else {
+                shuffleBtn.title = "随机播放已关闭";
+            }
+        }
+        
+        // 切换单曲循环
+        function toggleRepeat() {
+            isRepeat = !isRepeat;
+            repeatBtn.classList.toggle('active-control', isRepeat);
+            
+            if (isRepeat) {
+                repeatBtn.title = "单曲循环已开启";
+            } else {
+                repeatBtn.title = "单曲循环已关闭";
+            }
+        }
+        
+        // 切换喜欢歌曲
+        function toggleLikeSong(songId, buttonElement) {
+            if (likedSongs.has(songId)) {
+                likedSongs.delete(songId);
+                if (buttonElement) {
+                    buttonElement.innerHTML = '<i class="far fa-heart"></i>';
+                    buttonElement.title = "添加到收藏";
+                }
+            } else {
+                likedSongs.add(songId);
+                if (buttonElement) {
+                    buttonElement.innerHTML = '<i class="fas fa-heart"></i>';
+                    buttonElement.classList.add('liked');
+                    buttonElement.title = "已收藏";
+                }
+            }
+            
+            // 更新所有对应的喜欢按钮
+            const allLikeBtns = document.querySelectorAll(`.like-btn[data-song="${songId}"]`);
+            allLikeBtns.forEach(btn => {
+                if (btn !== buttonElement) {
+                    if (likedSongs.has(songId)) {
+                        btn.innerHTML = '<i class="fas fa-heart"></i>';
+                        btn.classList.add('liked');
+                    } else {
+                        btn.innerHTML = '<i class="far fa-heart"></i>';
+                        btn.classList.remove('liked');
+                    }
+                }
+            });
+        }
+        
+        // 添加到播放历史
+        function addToHistory(song) {
+            // 避免重复添加
+            playbackHistory = playbackHistory.filter(item => item.id !== song.id);
+            playbackHistory.unshift(song);
+            
+            // 限制历史记录数量
+            if (playbackHistory.length > 10) {
+                playbackHistory.pop();
+            }
+        }
+        
+        // 设置筛选条件
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            // 更新筛选标签样式
+            filterTags.forEach(tag => {
+                if (tag.getAttribute('data-filter') === filter) {
+                    tag.classList.add('active');
+                } else {
+                    tag.classList.remove('active');
+                }
+            });
+            
+            // 重置显示数量
+            displayedSongsCount = 8;
+            
+            // 重新渲染音乐列表
+            renderMusicList();
+        }
+        
+        // 加载更多歌曲
+        function loadMoreSongs() {
+            displayedSongsCount += 8;
+            renderMusicList();
+        }
+        
+        // 更新"加载更多"按钮状态
+        function updateShowMoreButton(totalFilteredSongs) {
+            if (displayedSongsCount >= totalFilteredSongs) {
+                showMoreBtn.style.display = 'none';
+            } else {
+                showMoreBtn.style.display = 'block';
+            }
+        }
+        
+        // 切换页面
+        function switchPage(page) {
+            console.log(`切换到页面: ${page}`);
+            switch(page) {
+                case 'home':
+                    // 首页已经是默认页面
+                    break;
+                case 'discover':
+                    alert('切换到发现页面 - 这里会显示音乐发现功能');
+                    break;
+                case 'favorites':
+                    showFavorites();
+                    break;
+                case 'history':
+                    showHistory();
+                    break;
+                case 'community':
+                    alert('切换到音乐社区页面 - 这里会显示社区功能');
+                    break;
+            }
+        }
+        
+        // 显示收藏的歌曲
+        function showFavorites() {
+            if (likedSongs.size === 0) {
+                alert('您还没有收藏任何歌曲');
+                return;
+            }
+            
+            let favoritesHTML = '<h3>我的收藏</h3>';
+            songs.forEach(song => {
+                if (likedSongs.has(song.id)) {
+                    favoritesHTML += `
+                        <div class="playlist-song" onclick="playSongById(${song.id})">
+                            <div style="width: 40px; height: 40px; border-radius: 5px; background: ${song.color}; margin-right: 15px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-music"></i>
+                            </div>
+                            <div>
+                                <h4>${song.title}</h4>
+                                <p>${song.artist} · ${song.genre}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            // 显示在文章区域
+            document.getElementById('blog-section').innerHTML = favoritesHTML;
+        }
+        
+        // 显示播放历史
+        function showHistory() {
+            if (playbackHistory.length === 0) {
+                alert('播放历史为空');
+                return;
+            }
+            
+            let historyHTML = '<h3>播放历史</h3>';
+            playbackHistory.forEach(song => {
+                historyHTML += `
+                    <div class="playlist-song" onclick="playSongById(${song.id})">
+                        <div style="width: 40px; height: 40px; border-radius: 5px; background: ${song.color}; margin-right: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div>
+                            <h4>${song.title}</h4>
+                            <p>${song.artist} · ${song.genre}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // 显示在文章区域
+            document.getElementById('blog-section').innerHTML = historyHTML;
+        }
+        
+        // 显示歌单详情
+        function showPlaylist(playlistId) {
+            const playlist = playlists[playlistId];
+            if (!playlist) return;
+            
+            playlistTitle.textContent = playlist.name;
+            playlistSongs.innerHTML = `<p>${playlist.description}</p>`;
+            
+            playlist.songs.forEach(songId => {
+                const song = songs.find(s => s.id === songId);
+                if (song) {
+                    const songElement = document.createElement('div');
+                    songElement.className = 'playlist-song';
+                    songElement.onclick = () => playSongById(songId);
+                    
+                    songElement.innerHTML = `
+                        <div style="width: 40px; height: 40px; border-radius: 5px; background: ${song.color}; margin-right: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div>
+                            <h4>${song.title}</h4>
+                            <p>${song.artist} · ${song.genre} · ${song.duration}</p>
+                        </div>
+                        <div style="margin-left: auto; display: flex; gap: 10px;">
+                            <button class="play-song-btn" style="background: rgba(255,255,255,0.1); border: none; width: 30px; height: 30px; border-radius: 50%; color: white; cursor: pointer;" onclick="event.stopPropagation(); playSongById(${songId})">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    playlistSongs.appendChild(songElement);
+                }
+            });
+            
+            playlistModal.style.display = 'flex';
+        }
+        
+        // 显示当前播放列表
+        function showCurrentPlaylist() {
+            playlistTitle.textContent = "当前播放列表";
+            playlistSongs.innerHTML = `<p>当前播放列表中的所有歌曲</p>`;
+            
+            songs.forEach((song) => {
+                const songElement = document.createElement('div');
+                songElement.className = 'playlist-song';
+                songElement.onclick = () => playSongById(song.id);
+                
+                songElement.innerHTML = `
+                    <div style="width: 40px; height: 40px; border-radius: 5px; background: ${song.color}; margin-right: 15px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div>
+                        <h4>${song.title} ${song.id === currentSongIndex ? '<span style="color: #6c5ce7; font-size: 12px;">(正在播放)</span>' : ''}</h4>
+                        <p>${song.artist} · ${song.genre} · ${song.duration}</p>
+                    </div>
+                    <div style="margin-left: auto; display: flex; gap: 10px;">
+                        <button class="play-song-btn" style="background: rgba(255,255,255,0.1); border: none; width: 30px; height: 30px; border-radius: 50%; color: white; cursor: pointer;" onclick="event.stopPropagation(); playSongById(${song.id})">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                `;
+                
+                playlistSongs.appendChild(songElement);
+            });
+            
+            playlistModal.style.display = 'flex';
+        }
+        
+        // 搜索功能
+        function performSearch(searchTerm) {
+            // 筛选匹配的歌曲
+            const filteredSongs = songs.filter(song => 
+                song.title.toLowerCase().includes(searchTerm) || 
+                song.artist.toLowerCase().includes(searchTerm) || 
+                song.genre.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredSongs.length > 0) {
+                // 显示搜索结果
+                let searchResultsHTML = '<h3>搜索结果</h3>';
+                
+                filteredSongs.forEach(song => {
+                    const isLiked = likedSongs.has(song.id);
+                    searchResultsHTML += `
+                        <div class="music-card" onclick="playSongById(${song.id})">
+                            <div class="album-art" style="background: ${song.color};">
+                                <i class="fas fa-music"></i>
+                            </div>
+                            <div class="music-info">
+                                <h4>${song.title}</h4>
+                                <p>${song.artist} · ${song.genre} · ${song.duration}</p>
+                            </div>
+                            <div class="music-controls">
+                                <button class="play-song-btn" onclick="event.stopPropagation(); playSongById(${song.id})">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button class="like-btn" onclick="event.stopPropagation(); toggleLikeSong(${song.id}, this)">
+                                    <i class="${isLiked ? 'fas' : 'far'} fa-heart ${isLiked ? 'liked' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // 显示在音乐区域
+                document.getElementById('music-section').innerHTML = searchResultsHTML;
+            } else {
+                // 没有搜索结果
+                document.getElementById('music-section').innerHTML = `
+                    <h3><i class="fas fa-headphones-alt"></i> 今日推荐</h3>
+                    <p style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        没有找到与"${searchTerm}"相关的歌曲
+                    </p>
+                `;
+            }
+        }
+        
+        // 显示文章详情
+        function showArticle(articleId) {
+            const article = articles[articleId];
+            if (!article) return;
+            
+            articleContent.innerHTML = `
+                <h2>${article.title}</h2>
+                <div class="meta">
+                    <span><i class="far fa-calendar"></i> ${article.date}</span>
+                    <span><i class="far fa-user"></i> 作者：${article.author}</span>
+                    <span><i class="far fa-clock"></i> 阅读时间：${article.readTime}</span>
+                </div>
+                <div class="article-body">
+                    ${article.content}
+                </div>
+            `;
+            
+            articleModal.style.display = 'flex';
+        }
+        
+        // 页面加载完成后初始化播放器
+        document.addEventListener('DOMContentLoaded', function() {
+            initPlayer();
+            
+            // 设置默认播放第一首歌
+            playSongByIndex(0);
+            
+            // 暂停播放
+            isPlaying = false;
+            const playIcon = playPauseBtn.querySelector('i');
+            playIcon.classList.remove('fa-pause');
+            playIcon.classList.add('fa-play');
+            clearInterval(progressInterval);
+            
+            // 更新播放器信息
+            updatePlayerInfo();
+        });
+    </script>
+</body>
+</html>
